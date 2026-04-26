@@ -108,6 +108,24 @@ class ValuationVerdict(BaseModel):
     )
 
 
+class MetricCell(BaseModel):
+    """A single quantitative metric with a color-coded verdict for the UI."""
+
+    label: str = Field(
+        description="Human-readable label, e.g. 'P/E Ratio', 'ROIC', 'Insider Buying'"
+    )
+    value: str = Field(
+        description="Formatted display value as a string, e.g. '28.5', '$210', "
+        "'150%', '0.18x'. Always serialize as string for direct rendering."
+    )
+    verdict: Literal["good", "neutral", "bad"] = Field(
+        description="Color-coded assessment of this specific metric. "
+        "'good' = bullish/healthy/safe (renders green), "
+        "'bad' = bearish/risky/distressed (renders red), "
+        "'neutral' = mixed signal or no strong directional read (renders default)."
+    )
+
+
 class TechnicalMetrics(BaseModel):
     current_price: float = Field(..., description="Current trading price")
     support_level: Optional[float] = Field(None, description="Nearest support level")

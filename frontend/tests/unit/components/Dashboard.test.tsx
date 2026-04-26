@@ -256,6 +256,23 @@ describe('Dashboard', () => {
         );
       });
 
+      it('renders Quant key_metrics cells with verdict-driven colors (array shape)', async () => {
+        render(<Dashboard sessionId="s1" onBack={vi.fn()} />);
+        await waitFor(() => screen.getByRole('button', { name: /Quant/i }));
+        await userEvent.click(screen.getByRole('button', { name: /Quant/i }));
+
+        // From mocks/fixtures.ts: ROE='28%' (good), Debt/Equity='1.7' (bad), P/E='28.5' (neutral)
+        const goodCell = await screen.findByTitle('28%');
+        expect(goodCell.className).toMatch(/text-bull-emphasis/);
+
+        const badCell = await screen.findByTitle('1.7');
+        expect(badCell.className).toMatch(/text-bear-emphasis/);
+
+        const neutralCell = await screen.findByTitle('28.5');
+        expect(neutralCell.className).toMatch(/text-ink/);
+        expect(neutralCell.className).not.toMatch(/text-(bull|bear)-emphasis/);
+      });
+
       it('switches to Agent Logs tab and shows LogViewer', async () => {
         render(<Dashboard sessionId="s1" onBack={vi.fn()} />);
         await waitFor(() => screen.getByRole('button', { name: /Agent Logs/i }));

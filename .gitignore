@@ -45,3 +45,5 @@ buildx/
 docs/superpowers/
 .claude/
 .playwright-mcp/
+
+*.png

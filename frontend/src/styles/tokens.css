@@ -1,10 +1,13 @@
 :root {
   /* === The Brief — Light (default) ============================== */
 
-  /* Paper (background) — warm bone */
+  /* Paper (background) — warm bone
+     Layering, dark → light: paper-sunk (recessed wells) < paper-subtle (page) < paper (canvas) < paper-raised (cards) < paper-overlay (modals)
+     Card lift relies on paper-raised being meaningfully lighter than paper. */
   --color-paper:           oklch(0.93 0.025 80);
-  --color-paper-subtle:    oklch(0.89 0.030 80);
-  --color-paper-raised:    oklch(0.97 0.020 80);
+  --color-paper-subtle:    oklch(0.905 0.028 80);
+  --color-paper-sunk:      oklch(0.88 0.030 80);
+  --color-paper-raised:    oklch(0.985 0.018 80);
   --color-paper-overlay:   oklch(1.00 0 0);
 
   /* Ink (foreground) — warm near-black */
@@ -81,11 +84,19 @@
   --radius-2xl:  16px;
   --radius-full: 9999px;
 
-  /* Elevation — flat editorial; mostly hairlines, not shadows */
-  --elev-1: 0 1px 0 var(--color-rule-faint);
-  --elev-2: 0 2px 8px oklch(0.18 0.01 60 / 0.04), 0 1px 0 var(--color-rule-faint);
-  --elev-3: 0 8px 24px oklch(0.18 0.01 60 / 0.08);
-  --elev-4: 0 16px 48px oklch(0.18 0.01 60 / 0.12);
+  /* Elevation — editorial: hairline rule + warm cast shadow.
+     Inset 1px hairline keeps cards readable on bone; the cast shadow gives lift. */
+  --elev-1: 0 1px 0 oklch(0.18 0.01 60 / 0.05),
+            inset 0 0 0 1px oklch(0.18 0.01 60 / 0.04);
+  --elev-2: 0 1px 2px oklch(0.18 0.01 60 / 0.08),
+            0 8px 20px -8px oklch(0.18 0.01 60 / 0.12),
+            inset 0 0 0 1px oklch(0.18 0.01 60 / 0.05);
+  --elev-3: 0 2px 4px oklch(0.18 0.01 60 / 0.06),
+            0 16px 32px -12px oklch(0.18 0.01 60 / 0.16),
+            inset 0 0 0 1px oklch(0.18 0.01 60 / 0.05);
+  --elev-4: 0 4px 8px oklch(0.18 0.01 60 / 0.08),
+            0 24px 48px -16px oklch(0.18 0.01 60 / 0.20),
+            inset 0 0 0 1px oklch(0.18 0.01 60 / 0.06);
 
   /* Motion — minimal, editorial */
   --dur-fast:  100ms;

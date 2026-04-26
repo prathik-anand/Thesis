@@ -87,7 +87,12 @@ const mockReport = {
       growth_score: 8,
       financial_health_score: 9,
       summary: 'Strong quantitative profile across all metrics.',
-      key_metrics: { pe_ratio: 28.5, peg_ratio: 1.8, roe: '28%' },
+      key_metrics: [
+        { label: 'P/E Ratio', value: '28.5', verdict: 'neutral' },
+        { label: 'PEG Ratio', value: '1.8', verdict: 'neutral' },
+        { label: 'ROE', value: '28%', verdict: 'good' },
+        { label: 'Debt/Equity', value: '1.7', verdict: 'bad' },
+      ],
     },
     risk: {
       bear_case_probability: 25,

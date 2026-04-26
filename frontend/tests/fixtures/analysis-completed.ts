@@ -64,7 +64,12 @@ export const analysisCompleted = {
         growth_score: 8,
         financial_health_score: 9,
         summary: 'Quant model rates AAPL highly on all three dimensions.',
-        key_metrics: { dcf_fair_value: '$210', price_to_fcf: '28x', ev_ebitda: '22x', roe: '150%' },
+        key_metrics: [
+          { label: 'DCF Fair Value', value: '$210', verdict: 'good' },
+          { label: 'Price to FCF', value: '28x', verdict: 'neutral' },
+          { label: 'EV/EBITDA', value: '22x', verdict: 'bad' },
+          { label: 'ROE', value: '150%', verdict: 'good' },
+        ],
       },
       risk: {
         bear_case_probability: 30,

@@ -22,9 +22,81 @@
     @apply bg-paper text-ink font-serif antialiased;
     font-size: 16px;
     line-height: 26px;
+    /* Editorial paper grain — fine SVG noise + a warm vignette so the bone surface
+       reads as printed paper rather than flat fill. Both layers are very subtle. */
+    background-image:
+      radial-gradient(ellipse at top, oklch(0.97 0.025 80) 0%, transparent 60%),
+      radial-gradient(ellipse at bottom right, oklch(0.90 0.035 70 / 0.6) 0%, transparent 55%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.10  0 0 0 0 0.08  0 0 0 0 0.06  0 0 0 0.045 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    background-attachment: fixed, fixed, fixed;
+    background-size: cover, cover, 240px 240px;
   }
 
   .font-mono {
     font-feature-settings: 'tnum';
+  }
+}
+
+@layer components {
+  /* Editorial drop cap — for the first letter of a leading paragraph. */
+  .drop-cap::first-letter {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    float: left;
+    font-size: 4.4em;
+    line-height: 0.86;
+    padding: 0.08em 0.12em 0 0;
+    color: var(--color-accent-emphasis);
+  }
+
+  /* Small-caps editorial section kicker — pairs with a hairline rule below. */
+  .kicker {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-ink-tertiary);
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6em;
+  }
+  .kicker::before {
+    content: '§';
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--color-accent-emphasis);
+    letter-spacing: 0;
+  }
+
+  /* Old-style / lining figures helpers */
+  .lnum  { font-feature-settings: 'lnum', 'tnum'; }
+  .onum  { font-feature-settings: 'onum', 'pnum'; }
+  .smcp  { font-feature-settings: 'smcp'; }
+
+  /* Hairline section divider */
+  .rule-h {
+    height: 1px;
+    background: var(--color-rule-faint);
+    border: 0;
+  }
+  .rule-h-strong {
+    height: 1px;
+    background: var(--color-rule);
+    border: 0;
+  }
+
+  /* Editorial card — paper laid on paper. Use this for any "raised" surface. */
+  .card-raised {
+    background: var(--color-paper-raised);
+    border-radius: var(--radius-md);
+    box-shadow: var(--elev-2);
+  }
+  .card-flat {
+    background: var(--color-paper-raised);
+    border-radius: var(--radius-md);
+    box-shadow: var(--elev-1);
   }
 }

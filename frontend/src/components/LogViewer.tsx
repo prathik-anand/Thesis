@@ -83,29 +83,35 @@ const ReasoningStep: React.FC<{ log: LogEntry }> = ({ log }) => {
 
     const [isOpen, setIsOpen] = useState(isThought || isTool);
 
+    const railColor =
+        log.type === 'lifecycle' && (log as any).phase ? 'border-l-warn-emphasis' :
+        isThought ? 'border-l-info-emphasis' :
+        isTool ? 'border-l-accent-emphasis' :
+        isError ? 'border-l-bear-emphasis' :
+        'border-l-rule';
+
+    const iconTone =
+        log.type === 'lifecycle' && (log as any).phase ? 'text-warn-emphasis' :
+        isThought ? 'text-info-emphasis' :
+        isTool ? 'text-accent-emphasis' :
+        isError ? 'text-bear-emphasis' :
+        'text-ink-tertiary';
+
     return (
         <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             className={clsx(
-                "group relative border-l-2 pl-4 py-2 transition-all duration-300",
-                log.type === 'lifecycle' && (log as any).phase ? "border-amber-500/50 bg-amber-500/5" :
-                isThought ? "border-purple-500/50" :
-                    isTool ? "border-blue-500/50" :
-                        isError ? "border-red-500/50" :
-                            "border-white/10"
+                "group relative border-l-2 pl-4 py-2 transition-colors duration-fast",
+                railColor
             )}
         >
             <div
                 onClick={() => setIsOpen(!isOpen)}
                 className="flex items-start gap-3 cursor-pointer select-none"
             >
-                <div className={clsx("mt-0.5 p-1 rounded-md transition-colors",
-                    isThought ? "text-purple-400 bg-purple-500/10 group-hover:bg-purple-500/20" :
-                        isTool ? "text-blue-400 bg-blue-500/10 group-hover:bg-blue-500/20" :
-                            isError ? "text-red-400 bg-red-500/10" : "text-gray-500"
-                )}>
-                    {log.type === 'lifecycle' && (log as any).phase ? <Activity className="w-4 h-4 text-amber-400" /> :
+                <div className={clsx("mt-0.5 p-1 rounded-sm", iconTone)}>
+                    {log.type === 'lifecycle' && (log as any).phase ? <Activity className="w-4 h-4" /> :
                         isThought ? <Brain className="w-4 h-4" /> :
                         isTool ? <Search className="w-4 h-4" /> :
                             isError ? <AlertCircle className="w-4 h-4" /> :
@@ -114,14 +120,11 @@ const ReasoningStep: React.FC<{ log: LogEntry }> = ({ log }) => {
 
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-4">
-                        <span className={clsx("text-sm font-medium truncate",
-                            isThought ? "text-purple-200" :
-                                isTool ? "text-blue-200" :
-                                    isError ? "text-red-200" : "text-gray-400"
-                        )}>
-                            [{log.agent}] {isTool && log.tool_name ? formatToolName(log.tool_name) : log.type.charAt(0).toUpperCase() + log.type.slice(1)}
+                        <span className="font-sans text-chrome-sm text-ink truncate">
+                            <span className="font-mono text-caption text-ink-tertiary mr-2">[{log.agent}]</span>
+                            {isTool && log.tool_name ? formatToolName(log.tool_name) : log.type.charAt(0).toUpperCase() + log.type.slice(1)}
                         </span>
-                        <div className="flex items-center gap-2 text-[10px] text-white/30 whitespace-nowrap">
+                        <div className="flex items-center gap-2 text-micro text-ink-tertiary whitespace-nowrap font-mono tabular-nums">
                             <Clock className="w-3 h-3" />
                             <span>{log.timestamp}</span>
                             {isOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
@@ -139,27 +142,22 @@ const ReasoningStep: React.FC<{ log: LogEntry }> = ({ log }) => {
                         exit={{ height: 0, opacity: 0 }}
                         className="overflow-hidden"
                     >
-                        <div className="mt-3 bg-white/5 rounded-lg border border-white/5 overflow-hidden">
+                        <div className="mt-3 bg-paper border border-rule-faint rounded-sm overflow-hidden">
                             {isTool && log.args ? (
-                                <div className="p-3 bg-black/20 font-mono text-xs text-blue-300/80 break-all whitespace-pre-wrap">
-                                    {/* Use formatToolInput instead of JSON.stringify */}
+                                <div className="p-3 bg-paper-sunk font-mono text-caption text-ink-secondary break-all whitespace-pre-wrap border-l-2 border-l-accent-subtle">
                                     {formatToolInput(log.args)}
                                 </div>
                             ) : (
-                                <div className="p-4 text-sm text-gray-300 leading-relaxed font-sans prose prose-invert prose-sm max-w-none prose-p:leading-relaxed prose-pre:bg-black/30 prose-pre:border prose-pre:border-white/10">
+                                <div className="p-4 text-body-sm text-ink-secondary leading-relaxed font-serif prose prose-sm max-w-none prose-p:leading-relaxed prose-p:text-ink-secondary prose-strong:text-ink prose-pre:bg-paper-sunk prose-pre:border prose-pre:border-rule-faint prose-pre:text-ink-secondary prose-code:text-accent-emphasis">
                                     <ReactMarkdown
                                         remarkPlugins={[remarkGfm]}
                                     >
                                         {(() => {
                                             const content = log.content;
-                                            
-                                            // 1. If content is already an object
                                             if (typeof content === 'object' && content !== null) {
                                                 if ((content as any).reasoning) return (content as any).reasoning;
                                                 return JSON.stringify(content, null, 2);
                                             }
-
-                                            // 2. If content is a string that looks like JSON
                                             if (typeof content === 'string') {
                                                 const trimmed = content.trim();
                                                 if (trimmed.startsWith('{')) {
@@ -168,12 +166,9 @@ const ReasoningStep: React.FC<{ log: LogEntry }> = ({ log }) => {
                                                         if (parsed.reasoning) {
                                                             return parsed.reasoning;
                                                         }
-                                                    } catch (e) {
-                                                        // Fallback to raw content
-                                                    }
+                                                    } catch (e) { /* fall through */ }
                                                 }
                                             }
-
                                             return content;
                                         })()}
                                     </ReactMarkdown>
@@ -253,31 +248,37 @@ const LogViewer: React.FC<LogViewerProps> = ({ sessionId, initialLogs = [], isPr
 
     return (
         <div className="mt-8 mb-12">
-            {/* Outer frame — bone tokens (The Brief) */}
-            <h3 className="text-lg font-medium text-ink mb-4 flex items-center gap-2">
-                <Brain className="w-5 h-5 text-accent-emphasis" />
-                Reasoning Engine
-                {isProcessing && <span className="flex h-2 w-2 rounded-full bg-accent animate-pulse ml-2" />}
-            </h3>
+            {/* Editorial section header */}
+            <div className="flex items-baseline justify-between mb-3">
+                <div className="flex items-baseline gap-3">
+                    <Brain className="w-4 h-4 text-accent-emphasis self-center" strokeWidth={1.75} />
+                    <h3 className="font-display italic text-subhead text-ink leading-none">Reasoning Engine</h3>
+                    {isProcessing && (
+                        <span className="font-sans text-micro tracking-[0.18em] uppercase text-accent-emphasis flex items-center gap-1.5">
+                            <span className="h-1.5 w-1.5 rounded-full bg-accent-emphasis animate-pulse" />
+                            Live
+                        </span>
+                    )}
+                </div>
+                <span className="font-mono text-caption text-ink-tertiary tabular-nums">
+                    {String(logs.length).padStart(3, '0')} steps
+                </span>
+            </div>
+            <hr className="rule-h-strong mb-4" />
 
-            {/* Inner terminal panel is intentionally dark — reads editorially as a code listing on bone bg */}
-            <div className="bg-[#0A0A0A] rounded-xl border border-white/10 overflow-hidden shadow-2xl">
-                {/* Header Control */}
+            {/* Editorial trace panel — bone paper, ink type, brass rules */}
+            <div className="card-flat overflow-hidden">
                 <div
-                    className="flex items-center justify-between px-4 py-3 bg-white/5 border-b border-white/5 cursor-pointer hover:bg-white/10 transition-colors"
+                    className="flex items-center justify-between px-5 py-3 bg-paper-subtle border-b border-rule-faint cursor-pointer hover:bg-paper transition-colors duration-fast"
                     onClick={() => setIsExpanded(!isExpanded)}
                 >
-                    <div className="flex items-center gap-2 text-sm text-white/60">
-                        <Terminal className="w-4 h-4" />
-                        <span>Analysis Trace</span>
-                        <span className="bg-white/10 px-2 py-0.5 rounded-full text-xs text-white/40">
-                            {logs.length} steps
-                        </span>
+                    <div className="flex items-center gap-3">
+                        <Terminal className="w-4 h-4 text-accent-emphasis" strokeWidth={1.75} />
+                        <span className="font-sans text-micro tracking-[0.2em] uppercase text-ink-secondary">Analysis Trace</span>
                     </div>
-                    {isExpanded ? <ChevronDown className="w-4 h-4 text-white/40" /> : <ChevronRight className="w-4 h-4 text-white/40" />}
+                    {isExpanded ? <ChevronDown className="w-4 h-4 text-ink-tertiary" /> : <ChevronRight className="w-4 h-4 text-ink-tertiary" />}
                 </div>
 
-                {/* Log Stream */}
                 <AnimatePresence>
                     {isExpanded && (
                         <motion.div
@@ -288,11 +289,11 @@ const LogViewer: React.FC<LogViewerProps> = ({ sessionId, initialLogs = [], isPr
                             <div
                                 ref={scrollRef}
                                 onScroll={handleScroll}
-                                className="max-h-[500px] overflow-y-auto p-4 space-y-1 font-sans"
+                                className="max-h-[500px] overflow-y-auto p-5 space-y-1 font-sans bg-paper-raised"
                             >
                                 {logs.length === 0 ? (
-                                    <div className="text-center py-12 text-white/20 text-sm">
-                                        Waiting for agent activity...
+                                    <div className="text-center py-12 font-serif italic text-caption text-ink-tertiary">
+                                        Waiting for agent activity…
                                     </div>
                                 ) : (
                                     logs.map((log, idx) => (
@@ -304,9 +305,9 @@ const LogViewer: React.FC<LogViewerProps> = ({ sessionId, initialLogs = [], isPr
                                 )}
 
                                 {isProcessing && (
-                                    <div className="pl-6 ml-2 border-l-2 border-dashed border-white/10 py-3 flex items-center gap-3 animate-pulse">
-                                        <div className="w-2 h-2 rounded-full bg-purple-500" />
-                                        <span className="text-sm text-white/40 italic">Thinking...</span>
+                                    <div className="pl-6 ml-2 border-l-2 border-dashed border-accent-subtle py-3 flex items-center gap-3">
+                                        <span className="h-1.5 w-1.5 rounded-full bg-accent-emphasis animate-pulse" />
+                                        <span className="font-serif italic text-caption text-ink-tertiary">Thinking…</span>
                                     </div>
                                 )}
                             </div>

@@ -1,4 +1,4 @@
-from typing import Dict, Any, Literal, Optional
+from typing import Dict, Any, List, Literal, Optional
 from app.graph.state import AgentState
 from app.graph.tools import (
     get_price_history_stats,
@@ -11,6 +11,7 @@ from app.graph.tools import (
 from app.tools.india_market_tools import get_fii_dii_flows, get_bulk_block_deals
 from app.graph.agent_factory import create_structured_node
 from app.graph.schemas.analysis import (
+    MetricCell,
     ReverseDCFResult,
     MonteCarloResult,
     ValuationVerdict,
@@ -26,8 +27,11 @@ class QuantAnalysisOutput(BaseModel):
     financial_health_score: int = Field(
         description="Score 1-10 based on Debt/Equity, Current Ratio"
     )
-    key_metrics: Dict[str, Any] = Field(
-        description="Selected key metrics extracted from data"
+    key_metrics: List[MetricCell] = Field(
+        default_factory=list,
+        description="6-12 selected key metrics, each with a label, formatted value, "
+        "and a 'good'/'neutral'/'bad' verdict for color-coded UI rendering. "
+        "See system prompt for verdict thresholds.",
     )
 
     # Smart Money Fields
@@ -107,6 +111,35 @@ If any of these conditions are true, mark them prominently in your summary:
 - Price CAGR diverges from Revenue CAGR by > 20pp
 - Valuation Verdict is PRICED_FOR_PERFECTION (overvaluation risk)
 These flags will be read by the Risk Agent during the debate phase.
+
+**KEY METRICS (color-coded UI cards):**
+Populate `key_metrics` with 6-12 of the MOST important quantitative readings for this
+ticker. Each cell needs `label`, formatted `value` (always a string), and `verdict`
+('good' | 'neutral' | 'bad'). Apply these threshold rules — if a metric is unavailable,
+omit it rather than guessing:
+
+- P/E Ratio:        < 15 good   |  15-30 neutral  |  > 30 bad
+- PEG Ratio:        < 1.0 good  |  1.0-2.0 neutral|  > 2.0 bad
+- P/B Ratio:        < 3 good    |  3-7 neutral    |  > 7 bad
+- EV/EBITDA:        < 10 good   |  10-20 neutral  |  > 20 bad
+- FCF Yield:        > 5% good   |  2-5% neutral   |  < 2% bad
+- Debt/Equity:      < 0.5 good  |  0.5-1.5 neutral|  > 1.5 bad
+- Interest Coverage:> 5x good   |  2-5x neutral   |  < 2x bad
+- Current Ratio:    > 1.5 good  |  1.0-1.5 neutral|  < 1.0 bad
+- ROIC / ROCE:      > 15% good  |  8-15% neutral  |  < 8% bad
+- Operating Margin: > 20% good  |  5-20% neutral  |  < 5% bad
+- Revenue CAGR (3y):> 15% good  |  5-15% neutral  |  < 5% bad
+- Net Income CAGR:  > 15% good  |  0-15% neutral  |  < 0% bad
+- Altman Z-Score:   > 3 good    |  1.8-3 neutral  |  < 1.8 bad
+- Beneish M-Score:  < -2.22 good|  -2.22 to -1.78 neutral | > -1.78 bad
+- Short Float:      < 5% good   |  5-15% neutral  |  > 15% bad
+- Insider Net Flow: cluster buying good | mixed neutral | cluster selling bad
+- Institutional Own:60-90% good |  >90% or 30-60% neutral | <30% bad
+
+For India-specific metrics (FII/DII flows, bulk/block deals), apply the same
+directional logic: persistent foreign selling = bad, marquee buyer accumulation = good.
+
+When no clean threshold applies (e.g. raw revenue figure, beta), use 'neutral'.
 """
 
 run_quant_agent = create_structured_node(
@@ -139,7 +172,7 @@ async def quant_analysis_node(state: AgentState) -> Dict[str, Any]:
         analysis = {
             "growth_score": 0,
             "financial_health_score": 0,
-            "key_metrics": {},
+            "key_metrics": [],
             "smart_money_score": 0,
             "short_squeeze_risk": "None",
             "summary": "Failed to generate quantitative analysis.",

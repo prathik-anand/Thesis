@@ -179,14 +179,48 @@ function App() {
       </aside>
 
       <main className="relative z-10 flex-1 overflow-y-auto h-screen">
-        <div className="w-full px-6 lg:px-10 py-6">
-          {!sessionId ? (
-            <div className="flex flex-col items-center justify-center min-h-[80vh]">
-              <Search onSearch={handleSearch} loading={loading} />
+        <div className="w-full px-6 lg:px-10 py-6 flex flex-col min-h-full">
+          {/* Editorial masthead — page furniture: dateline, issue, folio */}
+          <header className="flex items-baseline justify-between pb-3 border-b border-rule-strong">
+            <div className="flex items-baseline gap-3">
+              <span className="font-display italic text-xl text-ink leading-none">Thesis</span>
+              <span className="hidden sm:inline font-sans text-micro tracking-[0.2em] uppercase text-ink-tertiary">
+                Intelligence
+              </span>
             </div>
-          ) : (
-            <Dashboard sessionId={sessionId} onBack={handleBack} />
-          )}
+            <div className="hidden md:flex items-baseline gap-5 font-sans text-micro tracking-[0.18em] uppercase text-ink-tertiary">
+              <span className="font-serif italic normal-case tracking-normal text-caption text-ink-secondary">
+                {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+              </span>
+              <span className="text-rule">|</span>
+              <span>Vol. I · No. {String((new Date().getDate() * 7) % 99 + 12).padStart(3, '0')}</span>
+              <span className="text-rule">|</span>
+              <span className="font-mono tabular-nums tracking-normal">{new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} ET</span>
+            </div>
+          </header>
+
+          {/* Subtle thin double-rule (NYT-style) */}
+          <div className="border-t border-rule-faint mt-1 mb-6" />
+
+          <div className="flex-1">
+            {!sessionId ? (
+              <div className="flex flex-col items-center justify-center min-h-[70vh]">
+                <Search onSearch={handleSearch} loading={loading} />
+              </div>
+            ) : (
+              <Dashboard sessionId={sessionId} onBack={handleBack} />
+            )}
+          </div>
+
+          {/* Colophon footer — folio + tagline */}
+          <footer className="border-t border-rule-faint mt-10 pt-4 pb-2 flex flex-wrap items-baseline justify-between gap-3">
+            <span className="font-sans text-micro tracking-[0.18em] uppercase text-ink-tertiary">
+              Thesis Research · Multi-Agent Pipeline · A Quiet Newspaper for Loud Markets
+            </span>
+            <span className="font-mono text-caption text-ink-tertiary tabular-nums">
+              — {String(new Date().getFullYear())} · Page 01 —
+            </span>
+          </footer>
         </div>
       </main>
     </div>
