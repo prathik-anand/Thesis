@@ -1,0 +1,22 @@
+{
+  "flows": [
+    {
+      "date": "2026-04-18",
+      "fii_net_crore": -1245.7,
+      "dii_net_crore": 1810.3,
+      "net_institutional_crore": 564.6
+    },
+    {
+      "date": "2026-04-17",
+      "fii_net_crore": -2104.5,
+      "dii_net_crore": 1998.2,
+      "net_institutional_crore": -106.3
+    },
+    {
+      "date": "2026-04-16",
+      "fii_net_crore": 890.2,
+      "dii_net_crore": -340.1,
+      "net_institutional_crore": 550.1
+    }
+  ]
+}

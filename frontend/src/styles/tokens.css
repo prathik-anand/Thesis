@@ -1,0 +1,137 @@
+:root {
+  /* === The Brief — Light (default) ============================== */
+
+  /* Paper (background) — warm bone */
+  --color-paper:           oklch(0.93 0.025 80);
+  --color-paper-subtle:    oklch(0.89 0.030 80);
+  --color-paper-raised:    oklch(0.97 0.020 80);
+  --color-paper-overlay:   oklch(1.00 0 0);
+
+  /* Ink (foreground) — warm near-black */
+  --color-ink:             oklch(0.18 0.01 60);
+  --color-ink-secondary:   oklch(0.40 0.01 60);
+  --color-ink-tertiary:    oklch(0.55 0.01 60);
+  --color-ink-disabled:    oklch(0.72 0.01 60);
+  --color-ink-inverse:     oklch(0.93 0.025 80);
+
+  /* Rule (borders / hairlines) */
+  --color-rule-faint:      oklch(0.85 0.025 80);
+  --color-rule:            oklch(0.74 0.02 80);
+  --color-rule-strong:     oklch(0.55 0.01 60);
+  --color-rule-focus:      oklch(0.65 0.10 80);
+
+  /* Editorial — brass / gilt accent (sparingly) */
+  --color-accent:          oklch(0.65 0.10 80);
+  --color-accent-emphasis: oklch(0.55 0.12 70);
+  --color-accent-subtle:   oklch(0.86 0.05 80);
+
+  /* Semantic — bull (warm forest green, balance-sheet positive) */
+  --color-bull:            oklch(0.50 0.10 145);
+  --color-bull-emphasis:   oklch(0.42 0.12 145);
+  --color-bull-subtle:     oklch(0.86 0.04 145);
+
+  /* Semantic — bear (oxblood red) */
+  --color-bear:            oklch(0.45 0.18 32);
+  --color-bear-emphasis:   oklch(0.38 0.20 32);
+  --color-bear-subtle:     oklch(0.85 0.05 32);
+
+  /* Semantic — warn (aged amber) */
+  --color-warn:            oklch(0.62 0.13 70);
+  --color-warn-emphasis:   oklch(0.52 0.15 70);
+  --color-warn-subtle:     oklch(0.86 0.05 70);
+
+  /* Semantic — info (muted indigo, used rarely) */
+  --color-info:            oklch(0.45 0.06 240);
+  --color-info-emphasis:   oklch(0.38 0.08 240);
+  --color-info-subtle:     oklch(0.85 0.03 240);
+
+  /* Semantic — neutral */
+  --color-neutral:         oklch(0.55 0.01 60);
+  --color-neutral-emphasis: oklch(0.40 0.01 60);
+  --color-neutral-subtle:  oklch(0.85 0.025 80);
+
+  /* Type families — serif-first */
+  --font-serif:    'Source Serif 4', 'Charter', 'Georgia', serif;
+  --font-display:  'Fraunces', 'Source Serif 4', 'Charter', serif;
+  --font-sans:     'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:     'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Spacing scale (4px base) — CSS-only tokens for inline styles / direct CSS use.
+     Tailwind utilities (p-1, m-2, gap-4, etc.) use Tailwind's built-in scale, not these. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* Radius — sharp printed feel */
+  --radius-xs:   2px;
+  --radius-sm:   4px;
+  --radius-md:   6px;
+  --radius-lg:   8px;
+  --radius-xl:   12px;
+  --radius-2xl:  16px;
+  --radius-full: 9999px;
+
+  /* Elevation — flat editorial; mostly hairlines, not shadows */
+  --elev-1: 0 1px 0 var(--color-rule-faint);
+  --elev-2: 0 2px 8px oklch(0.18 0.01 60 / 0.04), 0 1px 0 var(--color-rule-faint);
+  --elev-3: 0 8px 24px oklch(0.18 0.01 60 / 0.08);
+  --elev-4: 0 16px 48px oklch(0.18 0.01 60 / 0.12);
+
+  /* Motion — minimal, editorial */
+  --dur-fast:  100ms;
+  --dur-base:  180ms;
+  --dur-slow:  280ms;
+  --dur-page:  480ms;
+
+  --ease-standard:   cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+  --ease-anticipate: cubic-bezier(0.6, -0.05, 0.5, 1.55);
+}
+
+/* === The Brief — Dark (deep ink + warm bone reversed; NOT navy/blue) === */
+[data-theme="dark"] {
+  --color-paper:           oklch(0.18 0.01 60);
+  --color-paper-subtle:    oklch(0.22 0.01 60);
+  --color-paper-raised:    oklch(0.26 0.015 60);
+  --color-paper-overlay:   oklch(0.30 0.02 60);
+
+  --color-ink:             oklch(0.93 0.025 80);
+  --color-ink-secondary:   oklch(0.78 0.025 80);
+  --color-ink-tertiary:    oklch(0.62 0.02 80);
+  --color-ink-disabled:    oklch(0.45 0.015 80);
+  --color-ink-inverse:     oklch(0.18 0.01 60);
+
+  --color-rule-faint:      oklch(0.30 0.015 60);
+  --color-rule:            oklch(0.40 0.015 60);
+  --color-rule-strong:     oklch(0.62 0.02 80);
+  --color-rule-focus:      oklch(0.72 0.12 80);
+
+  --color-accent:          oklch(0.72 0.12 80);
+  --color-accent-emphasis: oklch(0.78 0.13 75);
+  --color-accent-subtle:   oklch(0.32 0.08 80);
+
+  --color-neutral-subtle:  oklch(0.30 0.015 60);
+  --color-bull-subtle:     oklch(0.28 0.05 145);
+  --color-bear-subtle:     oklch(0.28 0.06 32);
+  --color-warn-subtle:     oklch(0.30 0.06 70);
+  --color-info-subtle:     oklch(0.28 0.04 240);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --dur-page: 0ms;
+  }
+}

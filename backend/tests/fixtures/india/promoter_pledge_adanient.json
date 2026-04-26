@@ -1,0 +1,8 @@
+{
+  "quarters": [
+    {"quarter": "Q4-FY26", "pledge_pct": 48.5},
+    {"quarter": "Q3-FY26", "pledge_pct": 40.0},
+    {"quarter": "Q2-FY26", "pledge_pct": 38.2},
+    {"quarter": "Q1-FY26", "pledge_pct": 37.0}
+  ]
+}

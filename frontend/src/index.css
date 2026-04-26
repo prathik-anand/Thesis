@@ -1,0 +1,30 @@
+@import './styles/tokens.css';
+@import './styles/fonts.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    border-color: var(--color-rule-faint);
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-paper text-ink font-serif antialiased;
+    font-size: 16px;
+    line-height: 26px;
+  }
+
+  .font-mono {
+    font-feature-settings: 'tnum';
+  }
+}

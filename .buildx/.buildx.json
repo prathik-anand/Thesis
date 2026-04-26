@@ -1,0 +1,59 @@
+{
+  "project": "Thesis",
+  "env_prefix": "THESIS",
+  "buildx_branch_target": "dev",
+
+  "services": {
+    "project_management": {
+      "mcp_server": "linear",
+      "api_key_env": "THESIS_LINEAR_API",
+      "workspace_slug": "prk-smart"
+    },
+    "messaging": {
+      "webhook_env": "THESIS_SLACK_WEBHOOK"
+    }
+  },
+
+  "repos": {
+    "backend": {
+      "path": "backend",
+      "type": "backend",
+      "language": "python",
+      "claude_md": "backend/AGENT.md",
+      "dev": {
+        "start": "cd backend && .venv/bin/uvicorn app.main:app --port 8001",
+        "port": 8001,
+        "health": "http://localhost:8001/health",
+        "logs_dir": "backend/logs"
+      },
+      "test": {
+        "unit": {
+          "command": "cd backend && .venv/bin/python -m pytest tests/ -v",
+          "framework": "pytest"
+        }
+      }
+    },
+    "frontend": {
+      "path": "frontend",
+      "type": "frontend",
+      "language": "typescript",
+      "claude_md": "frontend/CLAUDE.md",
+      "dev": {
+        "start": "cd frontend && npm run dev",
+        "port": 5173,
+        "health": "http://localhost:5173",
+        "logs_dir": "frontend/logs"
+      },
+      "test": {}
+    }
+  },
+
+  "e2e": {
+    "startup_order": ["backend", "frontend"],
+    "ready_timeout_seconds": 30
+  },
+
+  "testing_instructions": ".buildx/TESTING.md",
+  "product_file": ".buildx/PRODUCT.md",
+  "sdlc_file": ".buildx/SDLC.md"
+}

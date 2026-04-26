@@ -1,0 +1,20 @@
+{
+  "deals": [
+    {
+      "date": "2026-04-15",
+      "deal_type": "block",
+      "client_name": "SBI Mutual Fund",
+      "buy_sell": "BUY",
+      "quantity": 500000,
+      "trade_price": 1825.4
+    },
+    {
+      "date": "2026-04-10",
+      "deal_type": "bulk",
+      "client_name": "Morgan Stanley India",
+      "buy_sell": "SELL",
+      "quantity": 212000,
+      "trade_price": 1801.2
+    }
+  ]
+}
