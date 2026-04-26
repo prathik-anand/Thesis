@@ -123,14 +123,39 @@ def create_structured_node(tools: List[Any], system_prompt: str, schema: Any):
         logger = AgentLogger(agent_name, session_id=session_id)
         logger.info(f"Starting analysis for {ticker}")
         
+        import aiohttp
+
+        TRANSIENT_EXCEPTIONS = (
+            aiohttp.ServerDisconnectedError,
+            aiohttp.ClientConnectorError,
+            aiohttp.ClientOSError,
+            aiohttp.ServerTimeoutError,
+            asyncio.TimeoutError,
+        )
+        TRANSIENT_SUBSTRINGS = (
+            "503", "502", "504", "429",
+            "overloaded",
+            "server disconnected",
+            "connection reset",
+            "connection aborted",
+            "timeout",
+        )
+
         async def retry_with_backoff(coro_func, *args, max_retries=3, **kwargs):
             for i in range(max_retries):
                 try:
                     return await coro_func(*args, **kwargs)
                 except Exception as e:
-                    if "503" in str(e) or "overloaded" in str(e).lower():
-                        wait_time = (2 ** i) * 1  # 1s, 2s, 4s
-                        logger.info(f"AI is thinking... (Model overloaded, retrying in {wait_time}s)")
+                    err_str = str(e).lower()
+                    is_transient = isinstance(e, TRANSIENT_EXCEPTIONS) or any(
+                        s in err_str for s in TRANSIENT_SUBSTRINGS
+                    )
+                    if is_transient and i < max_retries - 1:
+                        wait_time = (2 ** i) * 2  # 2s, 4s, 8s
+                        logger.info(
+                            f"Transient error ({type(e).__name__}: {str(e)[:120]}). "
+                            f"Retrying in {wait_time}s..."
+                        )
                         await asyncio.sleep(wait_time)
                     else:
                         raise e

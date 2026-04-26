@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { getAnalysisResult } from '../api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FileText, Activity, BarChart3, TrendingUp, Users, AlertCircle, CheckCircle2, ArrowUpRight, ArrowDownRight, Minus, Sparkles } from 'lucide-react';
-import { ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, PieChart, Pie, Cell } from 'recharts';
+import { ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from 'recharts';
 import clsx from 'clsx';
 import LogViewer from './LogViewer';
 import VetoBanner from './VetoBanner';
@@ -15,6 +15,32 @@ interface DashboardProps {
     sessionId: string;
     onBack: () => void;
 }
+
+// Body prose with a soft word-limit. Keeps long analyst writeups from dominating the page;
+// reader can expand on demand. Renders newlines (`whitespace-pre-line`).
+const ExpandableProse: React.FC<{ text: string; wordLimit?: number }> = ({ text, wordLimit = 200 }) => {
+    const [expanded, setExpanded] = useState(false);
+    const safe = text ?? '';
+    const words = safe.split(/\s+/).filter(Boolean);
+    const isLong = words.length > wordLimit;
+    const display = !expanded && isLong ? words.slice(0, wordLimit).join(' ') + '…' : safe;
+    return (
+        <p className="font-serif text-body-lg text-ink-secondary leading-relaxed whitespace-pre-line">
+            {display}
+            {isLong && (
+                <>
+                    {' '}
+                    <button
+                        onClick={() => setExpanded((e) => !e)}
+                        className="font-serif italic text-accent-emphasis hover:text-ink transition-colors duration-fast"
+                    >
+                        {expanded ? 'Show less' : 'Read more →'}
+                    </button>
+                </>
+            )}
+        </p>
+    );
+};
 
 // Editorial chart palette — hex equivalents of the bone/ink/brass/bull/bear/warn tokens.
 // Recharts SVG props need concrete strings, not CSS vars, so we mirror the tokens here.
@@ -333,14 +359,12 @@ const Dashboard: React.FC<DashboardProps> = ({ sessionId, onBack }) => {
                 {activeTab === 'summary' && (
                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
                         {/* Executive Summary — leading article */}
-                        <article className={clsx("p-8 rounded-md transition-all duration-500", getSentimentStyles(final_signal))}>
+                        <article className={clsx("p-6 rounded-md transition-all duration-500", getSentimentStyles(final_signal))}>
                             <div className="flex items-baseline gap-3 mb-1">
                                 <span className="kicker">Executive Summary</span>
                             </div>
                             <hr className="rule-h mb-5 mt-2" />
-                            <p className="drop-cap font-serif text-lead text-ink leading-[1.55] max-w-prose">
-                                {summary}
-                            </p>
+                            <ExpandableProse text={summary} />
                             <div className="mt-6 pt-4 border-t border-rule-faint flex items-baseline justify-between font-sans text-micro tracking-[0.18em] uppercase text-ink-tertiary">
                                 <span>Verdict
                                     <span className={clsx("font-display italic ml-2 normal-case tracking-normal text-body", getSignalColor(final_signal))}>{final_signal}</span>
@@ -397,7 +421,7 @@ const Dashboard: React.FC<DashboardProps> = ({ sessionId, onBack }) => {
                 {activeTab === 'quant' && details?.quant && (
                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
                         {/* Headline article */}
-                        <article className={clsx("p-8 rounded-md", getSentimentStyles(
+                        <article className={clsx("p-6 rounded-md", getSentimentStyles(
                             details.quant.valuation_verdict?.verdict === 'CHEAP' || details.quant.valuation_verdict?.verdict === 'EXTREMELY_CHEAP' ? 'STRONG' :
                             details.quant.valuation_verdict?.verdict === 'PRICED_FOR_PERFECTION' ? 'WEAK' :
                             details.quant.valuation_score ?? 'NEUTRAL'
@@ -427,9 +451,7 @@ const Dashboard: React.FC<DashboardProps> = ({ sessionId, onBack }) => {
                                 </div>
                             )}
 
-                            <p className="font-serif text-lead text-ink leading-[1.55] max-w-prose drop-cap">
-                                {details.quant.summary}
-                            </p>
+                            <ExpandableProse text={details.quant.summary} />
                         </article>
 
                         {/* Reverse DCF */}
@@ -557,7 +579,7 @@ const Dashboard: React.FC<DashboardProps> = ({ sessionId, onBack }) => {
                 {activeTab === 'risk' && details?.risk && (
                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
                         {/* Headline card */}
-                        <article className="p-8 rounded-md bg-paper-raised shadow-elev-2 border-l-4 border-l-accent-emphasis">
+                        <article className="p-6 rounded-md bg-paper-raised shadow-elev-2 border-l-4 border-l-accent-emphasis">
                             <div className="flex items-baseline justify-between gap-6 mb-1">
                                 <span className="kicker">Risk Assessment</span>
                                 <span className={clsx(
@@ -576,7 +598,7 @@ const Dashboard: React.FC<DashboardProps> = ({ sessionId, onBack }) => {
                                 <span className="font-sans text-micro tracking-[0.18em] uppercase text-ink-tertiary md:pt-3 whitespace-nowrap">
                                     Worst Case
                                 </span>
-                                <blockquote className="font-display italic text-lead text-ink leading-snug border-l-2 border-accent-emphasis pl-5 max-w-prose">
+                                <blockquote className="font-display italic text-body-lg text-ink leading-snug border-l-2 border-accent-emphasis pl-5">
                                     “{details.risk.worst_case_scenario}”
                                 </blockquote>
                             </div>
@@ -624,7 +646,7 @@ const Dashboard: React.FC<DashboardProps> = ({ sessionId, onBack }) => {
                                 <article className="p-6 rounded-md bg-bear-subtle border-l-4 border-l-bear-emphasis shadow-elev-1">
                                     <div className="flex items-baseline gap-2 mb-3">
                                         <Activity className="w-4 h-4 text-bear-emphasis self-center" strokeWidth={1.75} />
-                                        <span className="font-display italic text-lead text-bear-emphasis leading-none">Fraud Signal</span>
+                                        <span className="font-display italic text-body-lg text-bear-emphasis leading-none">Fraud Signal</span>
                                     </div>
                                     <p className="font-serif text-body text-bear-emphasis/85 leading-relaxed">{details.risk.fraud_risk}</p>
                                 </article>
@@ -638,48 +660,58 @@ const Dashboard: React.FC<DashboardProps> = ({ sessionId, onBack }) => {
                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
                         {/* Reasoning + trend signal */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <article className={clsx("md:col-span-2 p-8 rounded-md", getSentimentStyles(details.technical.signal))}>
+                            <article className={clsx("md:col-span-2 p-6 rounded-md", getSentimentStyles(details.technical.signal))}>
                                 <span className="kicker">Technical Analysis</span>
                                 <hr className="rule-h mt-2 mb-5" />
-                                <div className="font-serif text-lead text-ink leading-[1.55] whitespace-pre-line max-w-prose drop-cap">
-                                    {details.technical.reasoning}
-                                </div>
+                                <ExpandableProse text={details.technical.reasoning} />
                             </article>
                             <div className="p-5 rounded-md card-flat flex flex-col">
-                                <div className="font-sans text-micro tracking-[0.18em] uppercase text-ink-tertiary mb-3">Trend Signal</div>
-                                <div className="flex flex-col items-center">
-                                    <div className="h-20 w-full">
-                                        <ResponsiveContainer width="100%" height="100%">
-                                            <PieChart>
-                                                <Pie
-                                                    data={[
-                                                        { name: 'Bearish', value: 1 },
-                                                        { name: 'Neutral', value: 1 },
-                                                        { name: 'Bullish', value: 1 }
-                                                    ]}
-                                                    cx="50%"
-                                                    cy="50%"
-                                                    startAngle={180}
-                                                    endAngle={0}
-                                                    innerRadius={32}
-                                                    outerRadius={48}
-                                                    paddingAngle={5}
-                                                    dataKey="value"
-                                                >
-                                                    <Cell fill={details.technical.signal === 'SELL' ? CHART.bear : CHART.rule} />
-                                                    <Cell fill={details.technical.signal === 'HOLD' ? CHART.warn : CHART.rule} />
-                                                    <Cell fill={details.technical.signal === 'BUY' ? CHART.bull : CHART.rule} />
-                                                </Pie>
-                                            </PieChart>
-                                        </ResponsiveContainer>
-                                    </div>
-                                    <div className={clsx("font-display italic text-subhead leading-none -mt-4", getSignalColor(details.technical.signal))}>
-                                        {details.technical.signal}
-                                    </div>
-                                    <div className="font-mono text-caption text-ink-tertiary mt-1 tabular-nums">
-                                        Confidence {(details.technical.confidence * 100).toFixed(0)}%
-                                    </div>
-                                </div>
+                                <div className="font-sans text-micro tracking-[0.18em] uppercase text-ink-tertiary mb-4">Trend Signal</div>
+                                {/* Editorial 3-position indicator — typeset row + marker under the active state */}
+                                {(() => {
+                                    const sig = details.technical.signal;
+                                    const positions: Array<{ key: string; label: string; tone: string }> = [
+                                        { key: 'SELL', label: 'Sell', tone: 'text-bear-emphasis' },
+                                        { key: 'HOLD', label: 'Hold', tone: 'text-warn-emphasis' },
+                                        { key: 'BUY',  label: 'Buy',  tone: 'text-bull-emphasis' },
+                                    ];
+                                    return (
+                                        <>
+                                            <div className="grid grid-cols-3 text-center">
+                                                {positions.map((p) => (
+                                                    <div
+                                                        key={p.key}
+                                                        className={clsx(
+                                                            "font-display italic transition-colors",
+                                                            sig === p.key ? `${p.tone} text-subhead` : "text-ink-tertiary text-body opacity-50"
+                                                        )}
+                                                    >
+                                                        {p.label}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div className="grid grid-cols-3 items-center mt-2">
+                                                {positions.map((p) => (
+                                                    <div key={p.key} className="flex justify-center">
+                                                        <span
+                                                            className={clsx(
+                                                                "block h-1 rounded-full transition-all",
+                                                                sig === p.key
+                                                                    ? p.key === 'SELL' ? 'w-10 bg-bear-emphasis'
+                                                                    : p.key === 'BUY'  ? 'w-10 bg-bull-emphasis'
+                                                                    : 'w-10 bg-warn-emphasis'
+                                                                    : 'w-6 bg-rule-faint'
+                                                            )}
+                                                        />
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div className="text-center font-mono text-caption text-ink-tertiary mt-3 tabular-nums">
+                                                Confidence {(details.technical.confidence * 100).toFixed(0)}%
+                                            </div>
+                                        </>
+                                    );
+                                })()}
 
                                 {/* Key indicators — inline density */}
                                 <div className="mt-5 pt-4 border-t border-rule-faint flex-1 space-y-2.5">
@@ -831,7 +863,7 @@ const Dashboard: React.FC<DashboardProps> = ({ sessionId, onBack }) => {
                 {activeTab === 'fundamental' && details?.fundamental && (
                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                            <article className={clsx("lg:col-span-2 p-8 rounded-md flex flex-col", getSentimentStyles(details.fundamental.signal))}>
+                            <article className={clsx("lg:col-span-2 p-6 rounded-md flex flex-col", getSentimentStyles(details.fundamental.signal))}>
                                 <div className="flex items-baseline justify-between gap-4 mb-1">
                                     <span className="kicker">Fundamental Analysis</span>
                                     <span className={clsx("font-display italic text-body", getSignalColor(details.fundamental.signal))}>
@@ -839,9 +871,7 @@ const Dashboard: React.FC<DashboardProps> = ({ sessionId, onBack }) => {
                                     </span>
                                 </div>
                                 <hr className="rule-h mt-2 mb-5" />
-                                <div className="font-serif text-lead text-ink leading-[1.55] whitespace-pre-line max-w-prose drop-cap">
-                                    {details.fundamental.reasoning}
-                                </div>
+                                <ExpandableProse text={details.fundamental.reasoning} />
                             </article>
 
                             <div className="lg:col-span-1 p-5 rounded-md card-flat flex flex-col">
@@ -998,7 +1028,7 @@ const Dashboard: React.FC<DashboardProps> = ({ sessionId, onBack }) => {
                 {/* STANDARD RENDERER FOR OTHER TABS (Sector, Management) */}
                 {activeTab !== 'summary' && activeTab !== 'logs' && activeTab !== 'quant' && activeTab !== 'risk' && activeTab !== 'technical' && activeTab !== 'fundamental' && details && details[activeTab] && (
                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
-                        <article className={clsx("p-8 rounded-md", getSentimentStyles(details[activeTab].signal))}>
+                        <article className={clsx("p-6 rounded-md", getSentimentStyles(details[activeTab].signal))}>
                             <div className="flex items-baseline justify-between gap-4 mb-1">
                                 <span className="kicker">{activeTab} Analysis</span>
                                 <span className={clsx("font-display italic text-body", getSignalColor(details[activeTab].signal))}>
@@ -1006,9 +1036,7 @@ const Dashboard: React.FC<DashboardProps> = ({ sessionId, onBack }) => {
                                 </span>
                             </div>
                             <hr className="rule-h mt-2 mb-5" />
-                            <div className="font-serif text-lead text-ink leading-[1.55] whitespace-pre-line max-w-prose drop-cap">
-                                {details[activeTab].reasoning || details[activeTab].summary || "No detailed reasoning provided."}
-                            </div>
+                            <ExpandableProse text={details[activeTab].reasoning || details[activeTab].summary || "No detailed reasoning provided."} />
                         </article>
 
                         {details[activeTab].metrics && (
